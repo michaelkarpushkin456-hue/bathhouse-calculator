@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Калькулятор стоимости — Банный Дом на Алексеевской</title>
+</head>
+<body style="margin:0; padding:24px 12px; background:#f2f0ec; font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;">
+
+<!-- ===== НАЧАЛО БЛОКА КАЛЬКУЛЯТОРА ===== -->
+<style>
+  .bd-wrap {
+    max-width: 780px;
+    margin: 0 auto;
+    background: #fffdfb;
+    border: 1px solid #e4ddd2;
+    border-radius: 20px;
+    padding: 28px 24px;
+    box-shadow: 0 12px 32px rgba(45, 38, 30, 0.08);
+    color: #24201c;
+    box-sizing: border-box;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  }
+  .bd-wrap * { box-sizing: border-box; }
+  .bd-title {
+    margin: 0 0 6px;
+    font-size: 25px;
+    font-weight: 700;
+    color: #1f1b16;
+  }
+  .bd-sub {
+    margin: 0 0 22px;
+    font-size: 14px;
+    color: #6b6155;
+  }
+  .bd-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #7c7062;
+    margin-bottom: 10px;
+  }
+  .bd-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  @media (max-width: 620px) {
+    .bd-grid-2 { grid-template-columns: 1fr; }
+    .bd-wrap { padding: 20px 16px; }
+    .bd-title { font-size: 21px; }
+  }
+  .bd-card-btn {
+    border: 2px solid #e4dcd0;
+    background: #f9f6f1;
+    border-radius: 14px;
+    padding: 13px 15px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    width: 100%;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .bd-card-btn:hover { border-color: #b7966e; }
+  .bd-card-btn.active {
+    border-color: #8c6239;
+    background: #f2e8da;
+  }
+  .bd-card-title { font-size: 15px; font-weight: 700; color: #24201c; margin-bottom: 3px; }
+  .bd-card-meta { font-size: 12.5px; color: #63584b; line-height: 1.35; }
+  .bd-card-price { font-size: 13.5px; font-weight: 700; color: #8c6239; margin-top: 6px; }
+
+  .bd-control-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 620px) {
+    .bd-control-row { grid-template-columns: 1fr; }
+  }
+  .bd-box {
+    background: #f9f6f1;
+    border: 1px solid #e4dcd0;
+    border-radius: 14px;
+    padding: 13px 16px;
+  }
+  .bd-stepper {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 8px;
+  }
+  .bd-step-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    border: 1px solid #d5cab9;
+    background: #fff;
+    font-size: 20px;
+    font-weight: 600;
+    color: #4f3a25;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .bd-step-btn:hover { background: #efe6d9; }
+  .bd-step-val { font-size: 20px; font-weight: 700; color: #24201c; }
+
+  .bd-checks {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .bd-check-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #f9f6f1;
+    border: 1px solid #e4dcd0;
+    padding: 11px 14px;
+    border-radius: 12px;
+    font-size: 14px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .bd-check-label input { accent-color: #8c6239; width: 17px; height: 17px; flex-shrink: 0; }
+
+  .bd-total-box {
+    background: #231e19;
+    color: #fdf9f4;
+    border-radius: 16px;
+    padding: 18px 20px;
+  }
+  .bd-price-row {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .bd-price { font-size: 32px; font-weight: 800; line-height: 1.1; }
+  .bd-old-price { font-size: 18px; color: #a79a8c; text-decoration: line-through; }
+  .bd-breakdown { font-size: 13px; color: #dcd2c6; margin-top: 6px; line-height: 1.4; }
+  .bd-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .bd-badge {
+    display: inline-block;
+    background: #8c6239;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+
+  .bd-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+  }
+  .bd-btn-tg, .bd-btn-wa {
+    flex: 1 1 220px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 18px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
+    color: #fff;
+    border: none;
+    transition: opacity 0.15s;
+  }
+  .bd-btn-tg { background: #2690d0; }
+  .bd-btn-wa { background: #25a55b; }
+  .bd-btn-tg:hover, .bd-btn-wa:hover { opacity: 0.9; }
+
+  .bd-note {
+    margin-top: 14px;
+    font-size: 12px;
+    color: #776c5f;
+    text-align: center;
+  }
+</style>
+
+<div class="bd-wrap" id="bd-calc">
+  <h2 class="bd-title">Рассчитать стоимость отдыха</h2>
+  <p class="bd-sub">Банный Дом · Москва, Большая Марьинская, 1А. Минимальная аренда — от 2 часов.</p>
+
+  <span class="bd-label">1. Выберите зал</span>
+  <div class="bd-grid-2">
+    <button type="button" class="bd-card-btn active" data-hall="h1">
+      <div class="bd-card-title">Зал №1 (180 м²)</div>
+      <div class="bd-card-meta">Финская парная, бассейн 3×4 м, 2 комнаты отдыха, бильярд · до 15 чел.</div>
+      <div class="bd-card-price">5 000 ₽/час (до 6 чел.)</div>
+    </button>
+    <button type="button" class="bd-card-btn" data-hall="h2">
+      <div class="bd-card-title">Зал №2 (260 м²)</div>
+      <div class="bd-card-meta">Финская парная, бассейн 4×8 м, банкетный зал · до 25–35 чел.</div>
+      <div class="bd-card-price">7 500 ₽/час (до 6 чел.)</div>
+    </button>
+    <button type="button" class="bd-card-btn" data-hall="h3">
+      <div class="bd-card-title">Зал №3 (220 м²)</div>
+      <div class="bd-card-meta">Хаммам, гостиная, барная стойка, 3 комнаты, бильярд</div>
+      <div class="bd-card-price">4 500 ₽/час (до 6 чел.)</div>
+    </button>
+    <button type="button" class="bd-card-btn" data-hall="h4">
+      <div class="bd-card-title">Зал №4 (180 м²)</div>
+      <div class="bd-card-meta">Финская парная, банкетный зал, ванна с аромамаслами</div>
+      <div class="bd-card-price">3 000 ₽/час (до 6 чел.)</div>
+    </button>
+  </div>
+
+  <div class="bd-control-row">
+    <div class="bd-box">
+      <span class="bd-label" style="margin-bottom:0;">2. Количество часов</span>
+      <div class="bd-stepper">
+        <button type="button" class="bd-step-btn" id="bd-h-minus">−</button>
+        <div class="bd-step-val" id="bd-hours-val">3 ч</div>
+        <button type="button" class="bd-step-btn" id="bd-h-plus">+</button>
+      </div>
+    </div>
+
+    <div class="bd-box">
+      <span class="bd-label" style="margin-bottom:0;">3. Количество гостей</span>
+      <div class="bd-stepper">
+        <button type="button" class="bd-step-btn" id="bd-g-minus">−</button>
+        <div class="bd-step-val" id="bd-guests-val">4 чел</div>
+        <button type="button" class="bd-step-btn" id="bd-g-plus">+</button>
+      </div>
+    </div>
+  </div>
+
+  <span class="bd-label">4. Акции и доп. услуги</span>
+  <div class="bd-checks">
+    <label class="bd-check-label">
+      <input type="checkbox" id="bd-birthday">
+      <span><strong>День рождения</strong> — скидка <strong>−20%</strong> на любой зал (без ограничения по гостям)</span>
+    </label>
+    <label class="bd-check-label">
+      <input type="checkbox" id="bd-massage">
+      <span>Добавить <strong>авторский массаж BIORELAX</strong> (50 мин) — <strong>+5 000 ₽</strong></span>
+    </label>
+  </div>
+
+  <div class="bd-total-box">
+    <div style="font-size:12px; text-transform:uppercase; letter-spacing:0.05em; color:#cbbba4;">Расчётная стоимость</div>
+    <div class="bd-price-row">
+      <div class="bd-price" id="bd-total-price">15 000 ₽</div>
+      <div class="bd-old-price" id="bd-old-price" style="display:none;"></div>
+    </div>
+    <div class="bd-breakdown" id="bd-breakdown">Зал №1 · 3 ч × 5 000 ₽/час</div>
+    <div class="bd-badges" id="bd-badges"></div>
+  </div>
+
+  <div class="bd-actions">
+    <!-- Подставьте реальный username и номер «Банного Дома» -->
+    <a class="bd-btn-tg" id="bd-tg-link" href="#" target="_blank" rel="noopener">Забронировать в Telegram</a>
+    <a class="bd-btn-wa" id="bd-wa-link" href="#" target="_blank" rel="noopener">Написать в WhatsApp</a>
+  </div>
+
+  <p class="bd-note">Базовая цена указана до 6 гостей. Скидка −20% для компании до 2 человек считается автоматически. Свободное время подтверждает администратор.</p>
+</div>
+
+<script>
+(function () {
+  const CONFIG = {
+    tgUsername: "LIPTON2565",       // Заменить на Telegram «Банного Дома»
+    waPhone: "79847000000",         // Заменить на реальный номер «Банного Дома» (без +)
+    massagePrice: 5000,
+    halls: {
+      h1: { name: "Зал №1 (180 м²)", price: 5000 },
+      h2: { name: "Зал №2 (260 м²)", price: 7500 },
+      h3: { name: "Зал №3 (220 м²)", price: 4500 },
+      h4: { name: "Зал №4 (180 м²)", price: 3000 }
+    }
+  };
+
+  let state = { hall: "h1", hours: 3, guests: 4, birthday: false, massage: false };
+
+  const hallBtns = document.querySelectorAll(".bd-card-btn");
+  const hoursEl = document.getElementById("bd-hours-val");
+  const guestsEl = document.getElementById("bd-guests-val");
+  const birthdayEl = document.getElementById("bd-birthday");
+  const massageEl = document.getElementById("bd-massage");
+  const totalEl = document.getElementById("bd-total-price");
+  const oldPriceEl = document.getElementById("bd-old-price");
+  const breakdownEl = document.getElementById("bd-breakdown");
+  const badgesEl = document.getElementById("bd-badges");
+  const tgLink = document.getElementById("bd-tg-link");
+  const waLink = document.getElementById("bd-wa-link");
+
+  function fmt(n) {
+    return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " ₽";
+  }
+
+  function render() {
+    const h = CONFIG.halls[state.hall];
+    const baseRent = h.price * state.hours;
+    const hasDiscount = state.birthday || state.guests <= 2;
+    const finalRent = hasDiscount ? baseRent * 0.8 : baseRent;
+    const massageTotal = state.massage ? CONFIG.massagePrice : 0;
+
+    const grandOld = baseRent + massageTotal;
+    const grandTotal = finalRent + massageTotal;
+
+    hoursEl.textContent = state.hours + " ч";
+    guestsEl.textContent = state.guests + " чел";
+    totalEl.textContent = fmt(grandTotal);
+
+    if (hasDiscount) {
+      oldPriceEl.style.display = "inline";
+      oldPriceEl.textContent = fmt(grandOld);
+    } else {
+      oldPriceEl.style.display = "none";
+    }
+
+    let desc = `${h.name} · ${state.hours} ч × ${fmt(h.price)}`;
+    if (hasDiscount) desc += " (скидка −20%)";
+    if (state.massage) desc += ` + массаж BIORELAX (${fmt(massageTotal)})`;
+    breakdownEl.textContent = desc;
+
+    const badges = [];
+    if (state.guests <= 2) badges.push("🔥 −20% для компании до 2 человек");
+    else if (state.birthday) badges.push("🎂 −20% в День рождения");
+    if (state.guests > 6) badges.push("ℹ️ Свыше 6 чел. — уточнить доплату у админа");
+    if (state.massage) badges.push("💆‍♀️ Массаж BIORELAX включён");
+    badgesEl.innerHTML = badges.map(b => `<span class="bd-badge">${b}</span>`).join("");
+
+    const msgLines = [
+      "Здравствуйте! Хочу забронировать «Банный Дом» (Алексеевская):",
+      `• Зал: ${h.name}`,
+      `• Время: ${state.hours} ч`,
+      `• Гостей: ${state.guests}`,
+      hasDiscount ? (state.guests <= 2 ? "• Акция: −20% (до 2 чел.)" : "• Акция: −20% (День рождения)") : "",
+      state.massage ? "• Доп. услуга: Авторский массаж BIORELAX (5 000 ₽)" : "",
+      `• Расчётная сумма: ${fmt(grandTotal)}`
+    ].filter(Boolean);
+
+    const encoded = encodeURIComponent(msgLines.join("\n"));
+    tgLink.href = `https://t.me/${CONFIG.tgUsername}?text=${encoded}`;
+    waLink.href = `https://wa.me/${CONFIG.waPhone}?text=${encoded}`;
+  }
+
+  hallBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+      hallBtns.forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      state.hall = btn.dataset.hall;
+      render();
+    });
+  });
+
+  document.getElementById("bd-h-minus").addEventListener("click", () => {
+    if (state.hours > 2) { state.hours--; render(); }
+  });
+  document.getElementById("bd-h-plus").addEventListener("click", () => {
+    if (state.hours < 12) { state.hours++; render(); }
+  });
+  document.getElementById("bd-g-minus").addEventListener("click", () => {
+    if (state.guests > 1) { state.guests--; render(); }
+  });
+  document.getElementById("bd-g-plus").addEventListener("click", () => {
+    if (state.guests < 35) { state.guests++; render(); }
+  });
+  birthdayEl.addEventListener("change", () => { state.birthday = birthdayEl.checked; render(); });
+  massageEl.addEventListener("change", () => { state.massage = massageEl.checked; render(); });
+
+  render();
+})();
+</script>
+<!-- ===== КОНЕЦ БЛОКА ===== -->
+
+</body>
+</html>
